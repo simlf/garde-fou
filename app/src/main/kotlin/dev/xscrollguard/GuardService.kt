@@ -30,6 +30,7 @@ import dev.xscrollguard.engine.DailyAllowance
 import dev.xscrollguard.engine.DailyClock
 import dev.xscrollguard.engine.DailyUsage
 import dev.xscrollguard.engine.Decision
+import dev.xscrollguard.engine.FrontApp
 import dev.xscrollguard.engine.Messages
 import dev.xscrollguard.engine.Now
 import dev.xscrollguard.engine.NsfwApps
@@ -91,9 +92,8 @@ class GuardService : AccessibilityService() {
     private var neverBudgeted: Set<String> = emptySet()
     private var allowance = DailyAllowance()
     private var reelPackages: Set<String> = emptySet()
-    private var listened: Set<String> = emptySet()
-    /** The last listened app seen in front, for when the active window cannot be read. */
-    private var frontPackage: String? = null
+    private val front = FrontApp()
+    private var frontPackage by front::current
     private var notificationText: String? = null
     private var notifiedMs = 0L
     private val nsfwConfig = NsfwConfig()
@@ -110,6 +110,13 @@ class GuardService : AccessibilityService() {
     private val goHome = Runnable { performGlobalAction(GLOBAL_ACTION_HOME) }
     /** The notification must not go on saying an app is closed once it has opened again. */
     private val closureOver = Runnable(::updateNotification)
+
+    private val stillHere = object : Runnable {
+        override fun run() {
+            GuardCheck.checkSoon(this@GuardService)
+            handler.postDelayed(this, STILL_HERE_MS)
+        }
+    }
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -136,7 +143,7 @@ class GuardService : AccessibilityService() {
             handle(engine.onForeground(pkg, now()), null)
             // Content-change detection is throttled and may skip the last change; catch up here.
             // Leaving for an app we get no events from is only noticed here.
-            if (pkg != null && pkg in listened) {
+            if (pkg != null && pkg in front.listened) {
                 evaluate(pkg, force = true)
             } else {
                 stopClocks()
@@ -198,6 +205,8 @@ class GuardService : AccessibilityService() {
         }
         scope.launch { store.theme.collect { overlay.theme = it } }
         notifier.clearOff()
+        GuardCheck.endQuietlyOnCrash()
+        stillHere.run()
         scope.launch { store.pruneClosures(System.currentTimeMillis()) }
         GuardCheck.schedule(this)
         updateNotification()
@@ -205,7 +214,7 @@ class GuardService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         val pkg = event.packageName?.toString() ?: return
-        if (pkg !in listened) return
+        if (pkg !in front.listened) return
         try {
             when (event.eventType) {
                 AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
@@ -269,7 +278,11 @@ class GuardService : AccessibilityService() {
 
     /** Narrows event delivery to the guarded apps, so the service costs nothing elsewhere. */
     private fun listenTo(packages: Set<String>) {
-        listened = packages
+        if (front.listenTo(packages)) {
+            handler.removeCallbacks(tick)
+            ticking = true
+            handler.post(tick)
+        }
         val info = serviceInfo ?: return
         // An empty list would mean "every app"; listen to ourselves instead when nothing is guarded.
         info.packageNames = packages.ifEmpty { setOf(packageName) }.toTypedArray()
@@ -346,6 +359,7 @@ class GuardService : AccessibilityService() {
             sendHome(card, leaveFullScreen = verdict.whileUsing)
             return
         }
+        if (verdict == Verdict.SocialClosing) return
         if (verdict == Verdict.ReelsSpent && reel != null) {
             kick(reel, reel.action, root)
             overlay.show(CardText.reelsSpent(allowance.inForce(today())))
@@ -531,24 +545,24 @@ class GuardService : AccessibilityService() {
     }
 
     /** The package in front, or null when the screen is off. Unknown keeps the last known one. */
-    private fun currentForegroundPackage(): String? {
-        if (!isScreenOn()) return null
-        return rootInActiveWindow?.packageName?.toString() ?: frontPackage
-    }
+    private fun currentForegroundPackage(): String? =
+        front.look(rootInActiveWindow?.packageName?.toString(), isScreenOn())
 
     private fun isScreenOn() = getSystemService(PowerManager::class.java).isInteractive
 
     private fun today() = LocalDate.now().toEpochDay()
 
     /**
-     * Ticks while a listened app is in front, so the clocks and windows advance without events.
-     * Reel and social apps tick fast so that time stops counting soon after the app is left.
+     * Ticks while a listened app is in front, so the clocks and windows advance without events, and
+     * while [front] still has to look. Reel and social apps tick fast so that time stops counting soon
+     * after the app is left.
      */
     private fun scheduleTick() {
-        val front = frontPackage
-        if (ticking || front == null) return
+        if (ticking || !front.lookAgain) return
         ticking = true
-        handler.postDelayed(tick, if (front in reelPackages || front in socialPackages()) CLOCK_TICK_MS else TICK_MS)
+        val app = frontPackage
+        val fast = app == null || app in reelPackages || app in socialPackages()
+        handler.postDelayed(tick, if (fast) CLOCK_TICK_MS else TICK_MS)
     }
 
     private fun persistCooldowns() {
@@ -625,6 +639,8 @@ class GuardService : AccessibilityService() {
         private const val CLOCK_TICK_MS = 1_000L
         private const val DETECT_INTERVAL_MS = 600L
         private const val MAX_CLICK_CLIMB = 6
+        /** Well under the minute after which [GuardCheck.checkSoon] would check. */
+        private const val STILL_HERE_MS = 30_000L
         /** Time an app gets to act on BACK before HOME. */
         private const val LEAVE_FULL_SCREEN_MS = 600L
         private val FILE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")

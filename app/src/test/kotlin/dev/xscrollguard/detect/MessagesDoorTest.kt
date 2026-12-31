@@ -8,7 +8,8 @@ import org.junit.Test
 
 /** Intent, as the user chose: once time is spent, opening Instagram taps its messages tab for them. */
 class MessagesDoorTest {
-    private val door = MessagesDoor(SurfaceDetector(strings = { _, _ -> null }))
+    private fun newDoor() = MessagesDoor(SurfaceDetector(strings = { _, _ -> null }))
+    private val door = newDoor()
     private val home = FixtureTree.load("instagram/home")
 
     private fun tabOnLook(packageName: String = MESSAGES_PACKAGE, screen: UiNode = home) =
@@ -33,8 +34,9 @@ class MessagesDoorTest {
         assertNull(tabOnLook(screen = FixtureTree.load("instagram/message_thread")))
     }
 
+    /** A door of its own for each screen: one that follows a message screen counts as one for a while. */
     private fun open(screen: String, packageName: String = MESSAGES_PACKAGE) =
-        door.isOpen(packageName, FixtureTree.load("instagram/$screen"), nowMs = 0L)
+        newDoor().isOpen(packageName, FixtureTree.load("instagram/$screen"), nowMs = 0L)
 
     @Test
     fun `the message list and a conversation are message screens`() {
@@ -42,10 +44,18 @@ class MessagesDoorTest {
         assertTrue(open("phone_thread"))
     }
 
+    /** Intent: with social time spent, both closed like the feed, and are to stay open. */
     @Test
-    fun `the feed, a reel and another app's screen are not`() {
+    fun `message requests and a new message are message screens`() {
+        assertTrue(open("requests"))
+        assertTrue(open("new_message"))
+    }
+
+    @Test
+    fun `the feed, a reel, a profile and another app's screen are not`() {
         assertFalse(open("home"))
         assertFalse(open("phone_reel"))
+        assertFalse(open("profile"))
         assertFalse(open("phone_inbox", packageName = "com.twitter.android"))
     }
 
@@ -77,6 +87,6 @@ class MessagesDoorTest {
     fun `leaving the app ends the settling`() {
         door.isOpen(MESSAGES_PACKAGE, FixtureTree.load("instagram/phone_inbox"), 0L)
         door.left()
-        assertFalse(open("home"))
+        assertFalse(door.isOpen(MESSAGES_PACKAGE, home, 100L))
     }
 }

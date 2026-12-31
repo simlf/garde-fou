@@ -13,6 +13,13 @@ The other files in `x/` and `facebook/` are real layout dumps, copied unchanged 
 [shorts-braker](https://github.com/wangxuerui2003/shorts-braker) at commit
 `bf1f6252f472eb49836541e50285eda1ac87fd2f` (`app/src/test/resources/trees/`, GPL-3.0).
 
+`instagram/requests.txt`, `instagram/new_message.txt` and `instagram/profile.txt` are recordings of
+Instagram 447 in French (`ig447_fr_dm_requests_folder.xml`, `ig447_fr_dm_new_message_picker.xml` and
+`ig447_fr_profile_under_conversation.xml`) from [taktik-bot](https://github.com/masterFuf/taktik-bot)
+at commit `88e906c7dc73be895c411e0d4622b0f5ac330266`
+(`tests/unit/social_media/instagram/fixtures/`, GPL-3.0). They are rewritten in the app's dump format
+with every word replaced by `…`.
+
 The other files in `instagram/`, and all of `tiktok/` and `snapchat/`, are **not** phone readings.
 They are written by hand from the view ids Curbox's detectors look for, so they prove the port
 follows Curbox, not that the apps still look like this.

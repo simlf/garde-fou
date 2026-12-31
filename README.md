@@ -40,7 +40,7 @@ have been seen on the phone is listed under "Fixing selectors".
 Each action shows a short card with a title and a detail line, such as "X: scroll budget used" and
 "Back in 30 min." An ongoing
 notification shows the social and reel minutes and session progress, and a self-check alerts you if the
-accessibility service gets turned off.
+accessibility service gets turned off or stops without coming back.
 
 ## Privacy
 
@@ -158,15 +158,17 @@ accessibility access from apps that are not assistive tools, and this app does n
 - A **higher allowance** starts the next day; a lower one applies at once. 0 means no reels.
   Switching an app off in the reels list takes effect at once.
 - The **social clock** runs while the window in front belongs to a chosen app and the screen is on.
-  Everything in the app counts, messages included, except Instagram's message list and
-  conversations. A reel in a chosen app uses both the social budget and the reels allowance. A gap
-  of more than 15 seconds between two readings is not counted.
+  Everything in the app counts, messages included, except Instagram's message screens. A reel in a
+  chosen app uses both the social budget and the reels allowance. A gap of more than 15 seconds
+  between two readings is not counted.
 - **Instagram messages** stay open once the social budget is spent, and do not count at any time.
-  On arriving in Instagram with nothing left, Garde-fou taps the messages tab for you. Only the
-  message list and a conversation are recognised, by their headers. Any other screen reached from
-  them that stays for a second is treated like the rest of the app and sent home, so the feed can
-  show for about a second after you leave your messages. A reel is still a reel there. In every
-  other app, messages close with the rest.
+  On arriving in Instagram with nothing left, Garde-fou taps the messages tab for you. It recognises
+  the message list, a conversation, message requests and a new message. The last two come from
+  recordings of Instagram 447 and are not seen on the phone, whose version draws the message list
+  another way, so requests may still close there. Any other screen reached from them that stays for a
+  second, a conversation's details included, is treated like the rest of the app and sent home, so
+  the feed can show for about a second after you leave your messages. A reel is still a reel there.
+  In every other app, messages close with the rest.
 - The social budget resets at local midnight and survives service restarts and reboots. **Raising**
   it or **removing** an app starts the next day; lowering it or adding an app applies at once. 0
   closes the chosen apps.
@@ -179,6 +181,11 @@ accessibility access from apps that are not assistive tools, and this app does n
   After the cooldown the next session starts with a full budget. A cooldown of 0 sends you home
   and resets the session immediately.
 - Outside the time windows the app is closed; no cooldown starts.
+- **If the guard's process ends**, it comes back by itself: after about a second the first time, and
+  within two minutes when it keeps ending. A crash in the app's own code is written to the system log
+  (`adb logcat`) and shows no Android dialog while the guard is on: closing that dialog would stop the
+  service for good. If Android does stop it for good, a notification says that the guard is off: turn
+  Garde-fou off and on again under Accessibility.
 
 ## Adult-content check
 
@@ -314,8 +321,9 @@ $ANDROID_HOME/build-tools/37.0.0/aapt2 dump resources x.apk | grep -i "string/.*
 app/src/main/kotlin/dev/xscrollguard/
   engine/      ClosureLog (why apps closed, 7 days), DailyClock (daily allowance), Social (the shared
                budget, and Clocks, which runs it beside the reels one), RuleEngine (session clock,
-               scroll budget, windows, cooldown), NsfwGate (two flags, closure), ScrollMeter,
-               TimeWindows, Messages. Plain Kotlin.
+               scroll budget, windows, cooldown), FrontApp (what to look at when no event says so),
+               NsfwGate (two flags, closure), ScrollMeter, TimeWindows, Messages, GuardAlert (why the
+               guard is off). Plain Kotlin.
   vision/      Detections (model output, thresholds, letterbox). Plain Kotlin.
   detect/      Surfaces (the selector table), ReelShapes, ReelGate, SurfaceDetector,
                TextSignals, RedditPosts (what passes Reddit's tag), ScreenDump. Plain Kotlin.
@@ -323,7 +331,7 @@ app/src/main/kotlin/dev/xscrollguard/
   GuardService.kt     accessibility events in, HOME/BACK/click and overlay card out
   ScreenScanner.kt    pictures the app window; NudeDetector.kt runs the model (LiteRT, CPU)
   OverlayCard.kt      TYPE_ACCESSIBILITY_OVERLAY card, plain Views; CardText.kt holds its words
-  GuardCheck.kt       status notification, enabled-state self-check, boot/dump receivers
+  GuardCheck.kt       status notification, self-check that the guard runs, boot/dump receivers
   SettingsStore.kt    DataStore
   SettingsActivity.kt the one activity that hosts the screens
 ```
