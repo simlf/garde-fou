@@ -65,10 +65,14 @@ class DailyClock(
         running = inFront
         lastObservedMs = epochMs
 
-        if (!inFront || usage.usedMs < allowance.inForce(day) * 60_000L) return false
+        if (!inFront || !isSpent(day, allowance)) return false
         val last = lastBlockMs
         if (last != null && epochMs - last in 0 until config.minActionIntervalMs) return false
         lastBlockMs = epochMs
         return true
     }
+
+    /** Nothing is left on [day], also while [observe] holds back from asking again. */
+    fun isSpent(day: Long, allowance: DailyAllowance): Boolean =
+        usage.on(day).usedMs >= allowance.inForce(day) * 60_000L
 }

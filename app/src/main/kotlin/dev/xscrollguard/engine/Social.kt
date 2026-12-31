@@ -54,6 +54,12 @@ sealed interface Verdict {
     /** [whileUsing] when the budget ran out under the user's eyes, not on opening a closed app. */
     data class SocialSpent(val whileUsing: Boolean) : Verdict
 
+    /**
+     * The app was asked to go a moment ago and is still drawn. No other rule may act on it: its card
+     * would replace the one that says the social budget is spent.
+     */
+    data object SocialClosing : Verdict
+
     data object ReelsSpent : Verdict
 
     data class SocialLow(val leftMinutes: Int, val allowedMinutes: Int) : Verdict
@@ -85,6 +91,7 @@ class Clocks(
         val socialSpent = social.observe(socialInFront, epochMs, day, socialAllowance)
         return when {
             socialSpent -> Verdict.SocialSpent(wasUsing)
+            socialInFront && social.isSpent(day, socialAllowance) -> Verdict.SocialClosing
             reelsSpent -> Verdict.ReelsSpent
             socialInFront -> headsUp(day, socialAllowance.inForce(day))
             else -> Verdict.None

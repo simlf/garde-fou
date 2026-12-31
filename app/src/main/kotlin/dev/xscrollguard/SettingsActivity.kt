@@ -14,8 +14,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.lifecycle.lifecycleScope
 import dev.xscrollguard.ui.App
 import dev.xscrollguard.ui.GuardTheme
+import kotlinx.coroutines.launch
 
 /** The app's one activity: the screens in ui/. */
 class SettingsActivity : ComponentActivity() {
@@ -48,7 +50,7 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        GuardCheck.run(this)
+        lifecycleScope.launch { GuardCheck.run(this@SettingsActivity) }
     }
 
     /**

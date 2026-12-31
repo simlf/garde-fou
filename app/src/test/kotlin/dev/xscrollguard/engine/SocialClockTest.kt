@@ -64,6 +64,35 @@ class SocialClockTest {
         assertEquals(emptyList<Verdict>(), use(youtube, 60))
     }
 
+    /**
+     * Seen on the phone: X, still drawn while it closed, was read again on For You, and the card then
+     * said "X: For You blocked" instead of why it had closed.
+     */
+    @Test
+    fun `an app still drawn while it closes is left to the social card alone`() {
+        use(REDDIT_PACKAGE, 30 * 60)
+        leave()
+
+        assertEquals(Verdict.SocialSpent(whileUsing = false), look(X_PACKAGE, reel = false))
+        look(null, false)
+        nowMs += 600L
+        assertEquals(Verdict.SocialClosing, look(X_PACKAGE, reel = false))
+        nowMs += 1_000L
+        assertEquals("not gone after 1.5 s, asked again", Verdict.SocialSpent(whileUsing = true), look(X_PACKAGE, reel = false))
+    }
+
+    @Test
+    fun `a reel read while its app closes does not bring the reels card`() {
+        use(youtube, 10 * 60, reel = true)
+        leave()
+        use(REDDIT_PACKAGE, 30 * 60)
+        leave()
+
+        look(instagram, reel = false)
+        nowMs += 600L
+        assertEquals(Verdict.SocialClosing, look(instagram, reel = true))
+    }
+
     @Test
     fun `an app that is not picked does not use the budget`() {
         use(youtube, 600)

@@ -24,8 +24,8 @@ class MessagesDoor(private val detector: SurfaceDetector) {
     }
 
     /**
-     * True on Instagram's message list and in a conversation, as read on the phone. Anything else,
-     * a screen opened from either included, is the rest of the app.
+     * True on Instagram's message list, its requests, a new message and a conversation. Anything
+     * else, a screen opened from one of them included, is the rest of the app.
      *
      * Between the list and a conversation the phone shows, for a moment, a screen that is neither,
      * so one that follows a message screen counts as messages until it has lasted [SETTLE_MS].
@@ -61,11 +61,18 @@ class MessagesDoor(private val detector: SurfaceDetector) {
 
         /** Read on the Pixel 6a. */
         val TAB = shown("direct_tab")
-        /**
-         * The message list's title bar and a conversation's header. The header alone: an opening
-         * conversation shows it a moment before the field to write in, and that moment counts.
-         */
-        val SCREENS = listOf(shown("direct_inbox_action_bar"), shown("direct_thread_header"))
+        val SCREENS = listOf(
+            // The message list's title bar and a conversation's header, read on the Pixel 6a. The
+            // header alone: an opening conversation shows it a moment before the field to write in,
+            // and that moment counts.
+            shown("direct_inbox_action_bar"),
+            shown("direct_thread_header"),
+            // A new message's title bar and the list of requests, from another project's recordings
+            // of Instagram 447 (trees/README.md); not read on the Pixel 6a. The title bar of the
+            // requests has only ids that profiles and settings share, so their list stands for them.
+            shown("direct_recipient_picker_action_bar"),
+            shown("inbox_refreshable_thread_list_recyclerview"),
+        )
 
         fun shown(id: String) = Predicate.Node(id = "com.instagram.android:id/$id", onScreen = true)
     }
