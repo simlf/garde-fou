@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Garde-fou</string>
+    <string name="service_description">One daily time allowance for reels in YouTube, Instagram, Facebook, TikTok, Snapchat, X and Reddit, a daily time budget shared by the apps you choose, plus time windows and a scroll budget for X and Reddit. It also closes an app that shows adult content, by picturing its window and checking the picture on this phone. Reddit, X, Instagram and every web browser are checked unless you change the list, so the pages you open in a browser are pictured, bank and webmail pages included. No picture is saved or sent: the app has no internet access. Settings stay on this phone.</string>
+</resources>

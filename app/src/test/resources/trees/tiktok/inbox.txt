@@ -1,0 +1,2 @@
+android.widget.FrameLayout - 0,0,1080,2400 1080x2400
+ androidx.recyclerview.widget.RecyclerView com.zhiliaoapp.musically:id/inbox_list 0,0,1080,2400 1080x2400

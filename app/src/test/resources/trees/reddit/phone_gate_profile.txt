@@ -1,0 +1,30 @@
+# x-scroll-guard screen dump
+package: com.reddit.frontpage
+window_class: e92
+
+## App strings used by the detector table
+(none for this package)
+
+## Detector rows for this package
+reddit.fullscreen_video: UNVERIFIED: guess
+
+## Node tree
+# class | id | desc | text | flags | bounds [l,t][r,b]
+FrameLayout | [28,943][1052,1525]
+  LinearLayout | [28,943][1052,1525]
+    FrameLayout | [28,943][1052,1525]
+      FrameLayout | id=com.reddit.frontpage:id/action_bar_root | [28,943][1052,1525]
+        FrameLayout | id=android:id/content | [28,943][1052,1525]
+          LinearLayoutCompat | id=com.reddit.frontpage:id/parentPanel | [28,943][1052,1525]
+            FrameLayout | id=com.reddit.frontpage:id/customPanel | [28,943][1052,1314]
+              FrameLayout | id=com.reddit.frontpage:id/custom | [28,943][1052,1314]
+                LinearLayout | [28,943][1052,1314]
+                  ImageView | id=com.reddit.frontpage:id/icon | [513,985][566,1038]
+                  TextView | id=com.reddit.frontpage:id/title | text="Mature profile" | [410,1059][670,1116]
+                  ScrollView | [28,1137][714,1272]
+                    LinearLayout | [70,1179][672,1230]
+                      TextView | id=com.reddit.frontpage:id/message | text="This profile contains mature content." | [70,1179][672,1230]
+            ScrollView | id=com.reddit.frontpage:id/buttonPanel | [28,1314][1052,1525]
+              LinearLayout | [28,1356][1052,1483]
+                Button | id=android:id/button2 | text="Go Back" | clickable | [75,1367][537,1472]
+                Button | id=android:id/button1 | text="Continue" | clickable | [547,1367][1010,1472]

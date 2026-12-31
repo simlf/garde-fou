@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#F5F1E8</color>
+    <!-- Behind the screens before they are drawn; the same as Palette.background. -->
+    <color name="window_background">#F5F1E8</color>
+</resources>

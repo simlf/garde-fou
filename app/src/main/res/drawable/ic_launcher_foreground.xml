@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fou's head and chest; the launcher's mask cuts off the rest.  Paths as in ui/Fou.kt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.7"
+        android:scaleY="1.7"
+        android:translateX="-0.4"
+        android:translateY="18.5">
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#201D19"
+            android:strokeWidth="2.5"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M32 5c-6 0-9 5-8.500 11 .5 7-8.500 13-8.500 28 0 11 7 19 17 19s17-8 17-19c0-15-9-21-8.500-28C41 10 38 5 32 5z" />
+        <path
+            android:fillColor="#201D19"
+            android:pathData="M17.500 36c-4 9-3 18 3 23-.5-8-1.500-16-3-23zM46.500 36c4 9 3 18-3 23 .5-8 1.500-16 3-23z" />
+        <path
+            android:fillColor="#6F8597"
+            android:pathData="M28.500 15h7L32 33z" />
+        <path
+            android:fillColor="#F4C531"
+            android:pathData="M24.4 14a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0zM34.4 14a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z" />
+        <path
+            android:fillColor="#201D19"
+            android:pathData="M26.2 14.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0zM35.4 14.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0z" />
+    </group>
+</vector>

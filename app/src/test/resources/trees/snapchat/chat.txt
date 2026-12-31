@@ -1,0 +1,2 @@
+android.widget.FrameLayout - 0,0,1080,2400 1080x2400
+ androidx.recyclerview.widget.RecyclerView com.snapchat.android:id/chat_message_list 0,200,1080,2200 1080x2000

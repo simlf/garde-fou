@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  packageNames is narrowed again at runtime to the apps enabled in settings.
+  notificationTimeout is 0 so no scroll event is coalesced away before it is counted.
+  isAccessibilityTool is false: this is not assistive technology and must not claim to be.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:description="@string/service_description"
+    android:isAccessibilityTool="false"
+    tools:ignore="UnusedAttribute"
+    android:notificationTimeout="0"
+    android:packageNames="com.twitter.android,com.reddit.frontpage,com.google.android.youtube,com.instagram.android,com.facebook.katana,com.zhiliaoapp.musically,com.snapchat.android"
+    android:settingsActivity="dev.xscrollguard.SettingsActivity" />

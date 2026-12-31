@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- English-only personal app: settings text is built in code on purpose. -->
+    <issue id="SetTextI18n" severity="ignore" />
+    <!-- Reading X's and Reddit's strings by resource name is the detection technique itself. -->
+    <issue id="DiscouragedApi" severity="ignore" />
+</lint>
